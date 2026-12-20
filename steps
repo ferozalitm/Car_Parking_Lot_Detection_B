@@ -1,0 +1,22 @@
+Train:
+python train.py --config config.yaml
+python train_save.py --config config.yaml
+
+Generate validation predictions
+python predict.py --split /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/data/splits/val.jsonl --out val_predictions.jsonl
+
+python predict.py --split data/splits/val.jsonl --out val_predictions.jsonl
+
+python predict_bbox.py --split /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/data/splits/val.jsonl --out_dir vis_val
+python predict_bbox.py --split data/splits/val.jsonl --out_dir vis_val
+
+Evaluate
+python predict.py --split data/splits/val.jsonl --out val_predictions.jsonl;
+python score_val.py val_predictions.jsonl
+
+Optimize empty-count threshold
+python tune_count.py --pred val_predictions.jsonl
+
+
+Hidden-test prediction
+python predict.py --split data/splits/test.jsonl --out test_predictions.jsonl

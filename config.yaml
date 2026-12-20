@@ -1,0 +1,56 @@
+paths:
+  dataset_root: /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans
+  train_split: /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/data/splits/train.jsonl
+  val_split: /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/data/splits/val.jsonl
+  train_labels: /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/data/labels/train.jsonl
+  val_labels: /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/data/labels/val.jsonl
+  pretrained: /local/mnt/workspace/feroz/Statistics/MBZUAI/Project_Car_parking_detection/parking_yolo11_v2_ignoreBkgdLoss_FlipRotSclPerspTrans/yolo11s.pt
+  weights: runs_ignore/best_state.pt
+model:
+  imgsz: 640
+training:
+  device: cuda
+  epochs: 6
+  batch: 16
+  workers: 16
+  lr: 0.0001
+  weight_decay: 0.0005
+  seed: 42
+  # patience controls early stopping. It determines how many consecutive epochs training can continue without improvement in the validation loss.
+  patience: 30
+  brightness: 0.2
+  contrast: 0.2
+  saturation: 0.2
+  geometry:
+    prob: 1
+    fliplr: 1
+    degrees: 15.0
+    scale: 0.5
+    translate: 0.5
+    perspective: 0.001
+  crop:
+    prob: 1
+    min_area: 0.1
+    # the bay is kept as a ground-truth box
+    min_retained: 0.7
+    min_bays: 3
+    attempts: 10
+  # RGB, boxes and ignore masks remain synchronized.
+ignore:
+  # A location is considered trusted background if it crosses zone_threshold
+  zone_threshold: 0.5
+  # unknown_padding_px provides a safety margin for Bounding-box annotation uncertainty: Unknown-bay boundaries may not be perfectly accurate
+  unknown_padding_px: 3
+  # Exclude anchors in unmonitored zone and unknown rectangles from negative BCE.
+  # Positive anchors are always retained.
+inference:
+  device: cuda
+  # Removes low-confidence detections for AP
+  conf: 0.25  
+  # Suppresses overlapping detections NMS
+  iou: 0.6
+  max_det: 200
+  # Removes low-confidence detections for empty_bay_count
+  # count_conf: 0.25
+  count_conf: 0.825
+  apply_zone_filter: false
